@@ -10,6 +10,7 @@
             color-scheme: light dark;
             --bg: #f8f8fa; --bg-section: #ffffff; --bg-entry: #eaf3ff;
             --text: #222222; --muted: #555555; --accent: #2a7ae2;
+            --accent-soft: #2a7ae218;
             --shadow: #00000011; --border-soft: #d0d7e2;
             --warn-bg: #fef3c7; --warn-text: #92400e; --warn-border: #f59e0b;
         }
@@ -17,6 +18,7 @@
             :root {
                 --bg: #0f172a; --bg-section: #111827; --bg-entry: #1e293b;
                 --text: #e5e7eb; --muted: #9ca3af; --accent: #60a5fa;
+                --accent-soft: #60a5fa22;
                 --shadow: #00000066; --border-soft: #374151;
                 --warn-bg: #451a03; --warn-text: #fcd34d; --warn-border: #b45309;
             }
@@ -38,13 +40,48 @@
         .backup-banner strong { display: block; margin-bottom: 4px; }
         .backup-banner button { background: var(--warn-border); color: #fff; padding: 0.5em 0.8em; font-size: 0.85rem; margin-top: 8px; border-radius: 6px; width: auto; }
 
-        /* DATE BOX */
-        #todayDate { text-align: center; font-weight: bold; font-family: Georgia, serif; color: var(--accent); }
+        /* DATE, STREAK & MOTTO */
+        #todayDate { text-align: center; font-weight: bold; font-family: Georgia, serif; color: var(--accent); font-size: 1.05rem; }
+        .streak-bar { display: flex; justify-content: center; gap: 16px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-soft); font-size: 0.82rem; font-weight: bold; color: var(--muted); }
+        .streak-bar span strong { color: var(--accent); }
+        .motto { text-align: center; font-weight: 900; letter-spacing: 0.16em; font-size: 1.05rem; color: var(--accent); margin: 14px 0 4px; text-transform: uppercase; }
+        #quote { text-align: center; font-style: italic; margin: 4px 0 16px; color: var(--muted); font-size: 0.95rem; }
+
+        /* TODAY'S FOCUS CARD (CARRIED OVER FROM YESTERDAY) */
+        .focus-card { background: var(--accent-soft); border: 1px solid var(--accent); border-left: 4px solid var(--accent); border-radius: 10px; padding: 0.95em 1.1em; margin-bottom: 1.2em; display: none; }
+        .focus-card h3 { margin: 0 0 6px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+        .focus-card label { margin: 6px 0; font-weight: 600; font-size: 0.95rem; }
+        .focus-card input:checked + span { text-decoration: line-through; opacity: 0.65; }
         
-        h2 { color: var(--accent); margin-top: 0; font-family: Georgia, serif; font-size: 1.3rem; border-bottom: 1px solid var(--border-soft); padding-bottom: 5px; }
-        h3 { font-size: 0.9rem; color: var(--muted); text-transform: uppercase; margin-top: 15px; margin-bottom: 5px; }
+        /* HEADINGS & GUIDING QUESTIONS */
+        h2 { color: var(--accent); margin-top: 0; margin-bottom: 6px; font-family: Georgia, serif; font-size: 1.3rem; border-bottom: 1px solid var(--border-soft); padding-bottom: 5px; }
+        .section-prompt { font-size: 0.9rem; font-style: italic; color: var(--muted); margin: 0 0 12px; }
+        
+        /* ACCENTUATED SUB-HEADERS (Communication, Collaboration, Cooperation) */
+        h3.pillar {
+            display: inline-block;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-left: 3px solid var(--accent);
+            border-bottom: 1px solid var(--accent);
+            padding: 4px 10px;
+            border-radius: 0 6px 6px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+        
         label { display: block; margin: 8px 0; font-size: 0.95rem; cursor: pointer; }
         .sub-label { font-size: 0.85rem; font-style: italic; color: var(--muted); font-weight: normal; }
+        .five-cs { display: block; margin-left: 22px; margin-top: -4px; margin-bottom: 8px; font-size: 0.78rem; color: var(--muted); font-style: italic; letter-spacing: 0.02em; }
+
+        /* QUICK FITNESS TAG CHIPS */
+        .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: -2px 0 6px; }
+        .chip { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-soft); border-radius: 14px; padding: 3px 9px; font-size: 0.76rem; font-weight: bold; width: auto; margin: 0; }
+        .chip:active { background: var(--accent); color: #fff; }
         
         textarea, input[type="text"] { width: 100%; padding: 0.6em; border-radius: 6px; border: 1px solid var(--border-soft); background: var(--bg); color: var(--text); box-sizing: border-box; margin-bottom: 10px; font-family: inherit; }
         
@@ -92,58 +129,100 @@
             <button type="button" onclick="exportJsonBackup()">Backup to iCloud / Files Now</button>
         </div>
 
-        <div class="section">
+        <div class="section" style="margin-bottom: 0.6em;">
             <div id="todayDate"></div>
+            <div class="streak-bar">
+                <span>Streak: <strong id="streakCount">0 days</strong></span>
+                <span>•</span>
+                <span>This month: <strong id="monthCount">0</strong></span>
+            </div>
         </div>
         
-        <div id="quote" style="text-align:center; font-style:italic; margin: 15px 0; color: var(--muted);"></div>
+        <div class="motto">MAKE LIFE MATTER</div>
+        <div id="quote"></div>
+
+        <!-- YESTERDAY'S TOP 2 PRIORITIES FOR TODAY -->
+        <div id="focusCard" class="focus-card">
+            <h3>My 2 Priorities for Today</h3>
+            <div id="focusList"></div>
+        </div>
 
         <form id="diaryForm">
-            <!-- COMMITMENTS -->
+            <!-- MY COMMITMENTS -->
             <div class="section">
-                <h2>Commitments</h2>
-                <h3>Communication</h3>
-                <label><input type="checkbox" name="comm_listen" data-label="Listen to understand"> To understand -> Did I Listen</label>
-                <label><input type="checkbox" name="comm_assert" data-label="Assert to be understood"> To be understood -> Did I Assert</label>
-                <label><input type="checkbox" name="comm_road" data-label="No roadblocks or 5C’s"> Neither roadblocks nor 5C’s</label>
-                <h3>Action & Collaboration</h3>
-                <label><input type="checkbox" name="act_space" data-label="Used the space"> Did I use the space</label>
-                <label><input type="checkbox" name="act_assume" data-label="Did not assume"> Did I not assume</label>
-                <label><input type="checkbox" name="collab" data-label="Relations & Agreements"> In Relations & Agreements</label>
-                <h3>Leadership</h3>
-                <label><input type="checkbox" name="lead_ex" data-label="Lead by example"> By example</label>
-                <label><input type="checkbox" name="lead_help" data-label="Lead by helping"> By helping</label>
+                <h2>My Commitments</h2>
+                <p class="section-prompt">Did I hold my commitments today?</p>
+                
+                <h3 class="pillar">Communication</h3>
+                <label><input type="checkbox" name="comm_listen"> To understand -> Did I Listen today</label>
+                <label><input type="checkbox" name="comm_assert"> To be understood -> Did I Assert today</label>
+                <label><input type="checkbox" name="comm_road"> Neither roadblocks nor 5C’s today</label>
+                <span class="five-cs">(Criticize • Complain • Compare • Contend • Compete)</span>
+                
+                <h3 class="pillar">Collaboration</h3>
+                <label><input type="checkbox" name="act_space"> Did I use the space today</label>
+                <label><input type="checkbox" name="act_assume"> Did I not assume today</label>
+                <label><input type="checkbox" name="collab"> In Relations & Agreements today</label>
+                
+                <h3 class="pillar">Cooperation</h3>
+                <label><input type="checkbox" name="lead_ex"> By example today</label>
+                <label><input type="checkbox" name="lead_help"> By helping today</label>
             </div>
 
-            <!-- VALUES -->
+            <!-- MY VALUES -->
             <div class="section">
-                <h2>Values</h2>
-                <label><input type="checkbox" name="v1" data-label="Fearlessness & Respect"> Fearlessness & Respect</label>
-                <label><input type="checkbox" name="v2" data-label="Gratitude & Sincerity"> Gratitude & Sincerity</label>
-                <label><input type="checkbox" name="v3" data-label="Humility & Trustworthiness"> Humility & Trustworthiness</label>
-                <label><input type="checkbox" name="v4" data-label="Love & Hope"> Love & Hope</label>
-                <label><input type="checkbox" name="v5" data-label="Perform & Produce"> Perform & Produce</label>
+                <h2>My Values</h2>
+                <p class="section-prompt">Did I follow my values today?</p>
+                <label><input type="checkbox" name="v1"> Fearlessness & Respect</label>
+                <label><input type="checkbox" name="v2"> Gratitude & Sincerity</label>
+                <label><input type="checkbox" name="v3"> Humility & Trustworthiness</label>
+                <label><input type="checkbox" name="v4"> Love & Hope</label>
+                <label><input type="checkbox" name="v5"> Perform & Produce</label>
             </div>
 
-            <!-- FITNESS -->
+            <!-- MY FITNESS -->
             <div class="section">
-                <h2>Fitness</h2>
+                <h2>My Fitness</h2>
+                <p class="section-prompt">Did I work on my fitness today?</p>
+                
                 <label>Body <span class="sub-label">- Food, Exercise & Recovery</span></label>
+                <div class="chips">
+                    <button type="button" class="chip" onclick="addChip('fit_body','Strength')">+ Strength</button>
+                    <button type="button" class="chip" onclick="addChip('fit_body','Walk')">+ Walk</button>
+                    <button type="button" class="chip" onclick="addChip('fit_body','Good nutrition')">+ Nutrition</button>
+                    <button type="button" class="chip" onclick="addChip('fit_body','Rest & Recovery')">+ Recovery</button>
+                </div>
                 <input type="text" name="fit_body">
                 
                 <label>Mind <span class="sub-label">- Read & Coach</span></label>
+                <div class="chips">
+                    <button type="button" class="chip" onclick="addChip('fit_mind','Read')">+ Read</button>
+                    <button type="button" class="chip" onclick="addChip('fit_mind','Coach')">+ Coach</button>
+                    <button type="button" class="chip" onclick="addChip('fit_mind','Deep focus')">+ Focus</button>
+                </div>
                 <input type="text" name="fit_mind">
                 
                 <label>Heart <span class="sub-label">- Relationship & Service</span></label>
+                <div class="chips">
+                    <button type="button" class="chip" onclick="addChip('fit_heart','Quality time')">+ Quality time</button>
+                    <button type="button" class="chip" onclick="addChip('fit_heart','Service')">+ Service</button>
+                    <button type="button" class="chip" onclick="addChip('fit_heart','Encouraged someone')">+ Encouraged</button>
+                </div>
                 <input type="text" name="fit_heart">
                 
                 <label>Soul <span class="sub-label">- Journaling & Reflection</span></label>
+                <div class="chips">
+                    <button type="button" class="chip" onclick="addChip('fit_soul','Journaling')">+ Journaling</button>
+                    <button type="button" class="chip" onclick="addChip('fit_soul','Quiet reflection')">+ Reflection</button>
+                    <button type="button" class="chip" onclick="addChip('fit_soul','Gratitude')">+ Gratitude</button>
+                </div>
                 <input type="text" name="fit_soul">
             </div>
 
-            <!-- MOOD -->
+            <!-- MY MOOD -->
             <div class="section">
-                <h2>Mood</h2>
+                <h2>My Mood</h2>
+                <p class="section-prompt">How did I feel today?</p>
                 <div class="mood-options">
                     <span class="mood-option" data-mood="😄" onclick="setMood('😄', this)">😄</span>
                     <span class="mood-option" data-mood="🙂" onclick="setMood('🙂', this)">🙂</span>
@@ -154,26 +233,40 @@
                 <input type="hidden" name="mood" id="moodInput">
             </div>
 
-            <!-- EFFECTIVENESS / GRATITUDE -->
+            <!-- MY EFFECTIVENESS -->
             <div class="section">
-                <h2>Effectiveness</h2>
-                <label>Gratitude 1</label><input type="text" name="grat1">
-                <label>Gratitude 2</label><input type="text" name="grat2">
-                <label>Gratitude 3</label><input type="text" name="grat3">
-                <label>Act of Kindness</label><textarea name="kindness" rows="2"></textarea>
-                <label>Progress of Goals</label><textarea name="goals" rows="2"></textarea>
+                <h2>My Effectiveness</h2>
+                <p class="section-prompt">What made today meaningful?</p>
+                <label>Gratitude 1 today</label><input type="text" name="grat1">
+                <label>Gratitude 2 today</label><input type="text" name="grat2">
+                <label>Gratitude 3 today</label><input type="text" name="grat3">
+                <label>Act of Kindness today</label><textarea name="kindness" rows="2"></textarea>
+                <label>Progress of Goals today</label><textarea name="goals" rows="2"></textarea>
+                <label>One thing to improve tomorrow</label><input type="text" name="improve">
             </div>
 
+            <!-- MY REFLECTION -->
             <div class="section">
-                <h2>Reflection</h2>
+                <h2>My Reflection</h2>
+                <p class="section-prompt">My thoughts from today</p>
                 <textarea name="diaryEntry" rows="4"></textarea>
             </div>
 
-            <button type="submit">Save Entry</button>
+            <!-- TOMORROW'S 2 PRIORITIES -->
+            <div class="section">
+                <h2>My 2 Priorities for Tomorrow</h2>
+                <p class="section-prompt">What are the two most important things to make tomorrow matter?</p>
+                <label>Priority 1</label>
+                <input type="text" name="prio1" placeholder="First key priority for tomorrow...">
+                <label>Priority 2</label>
+                <input type="text" name="prio2" placeholder="Second key priority for tomorrow...">
+            </div>
+
+            <button type="submit">Save Today's Entry</button>
         </form>
 
         <div class="history" style="margin-top: 2em;">
-            <h2>History (<span id="entryCount">0</span>)</h2>
+            <h2>My History (<span id="entryCount">0</span>)</h2>
             <div id="entries"></div>
 
             <div class="section" style="margin-top: 1.5em;">
@@ -197,6 +290,7 @@
     const ENTRIES_KEY = "diaryEntries_v3";
     const DRAFT_KEY = "diaryDraft_v1";
     const BACKUP_COUNT_KEY = "diaryLastBackupCount_v1";
+    const FOCUS_DONE_KEY = "diaryFocusDone_v1";
 
     const COMMITMENT_FIELDS = [
         ["comm_listen", "Listen to understand"],
@@ -205,8 +299,8 @@
         ["act_space", "Used the space"],
         ["act_assume", "Did not assume"],
         ["collab", "Relations & Agreements"],
-        ["lead_ex", "Lead by example"],
-        ["lead_help", "Lead by helping"]
+        ["lead_ex", "Cooperation by example"],
+        ["lead_help", "Cooperation by helping"]
     ];
 
     const VALUE_FIELDS = [
@@ -217,7 +311,6 @@
         ["v5", "Perform & Produce"]
     ];
 
-    // Ask browser/iOS to treat storage as persistent
     if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
     }
@@ -268,6 +361,18 @@
         displayEntries(); 
     }
 
+    function addChip(fieldName, text) {
+        const input = formEl.elements[fieldName];
+        if (!input) return;
+        const current = input.value.trim();
+        if (!current) {
+            input.value = text;
+        } else if (!current.toLowerCase().includes(text.toLowerCase())) {
+            input.value = current + ", " + text;
+        }
+        saveDraft();
+    }
+
     function setMood(val, el) { 
         document.getElementById("moodInput").value = val;
         document.querySelectorAll('.mood-option').forEach(o => o.classList.remove('selected'));
@@ -275,7 +380,6 @@
         saveDraft();
     }
 
-    // Auto-save draft as you type or check boxes
     const formEl = document.getElementById("diaryForm");
     function saveDraft() {
         const data = {};
@@ -315,6 +419,80 @@
             .replace(/"/g, "&quot;");
     }
 
+    function computeStreaks(entries) {
+        const now = new Date();
+        const thisMonth = now.getMonth();
+        const thisYear = now.getFullYear();
+
+        const dayStrings = new Set();
+        let monthEntries = 0;
+
+        for (const e of entries) {
+            const d = e.isoDate ? new Date(e.isoDate) : new Date(e.date);
+            if (isNaN(d)) continue;
+            if (d.getMonth() === thisMonth && d.getFullYear() === thisYear) {
+                monthEntries++;
+            }
+            const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            dayStrings.add(key);
+        }
+
+        // Calculate consecutive days ending today or yesterday
+        let streak = 0;
+        const check = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const fmtKey = (dt) => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+
+        if (!dayStrings.has(fmtKey(check))) {
+            check.setDate(check.getDate() - 1);
+        }
+        while (dayStrings.has(fmtKey(check))) {
+            streak++;
+            check.setDate(check.getDate() - 1);
+        }
+
+        document.getElementById("streakCount").textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
+        document.getElementById("monthCount").textContent = `${monthEntries} ${monthEntries === 1 ? 'entry' : 'entries'}`;
+    }
+
+    function renderFocusCard(entries) {
+        const card = document.getElementById("focusCard");
+        const listEl = document.getElementById("focusList");
+        if (!entries.length) {
+            card.style.display = "none";
+            return;
+        }
+        const latest = entries[0];
+        const prios = Array.isArray(latest.tomorrowPriorities) ? latest.tomorrowPriorities.filter(Boolean) : [];
+        if (!prios.length) {
+            card.style.display = "none";
+            return;
+        }
+
+        let doneState = {};
+        try {
+            const saved = JSON.parse(localStorage.getItem(FOCUS_DONE_KEY) || "{}");
+            if (saved.entryId === latest.id) doneState = saved.done || {};
+        } catch {}
+
+        card.style.display = "block";
+        listEl.innerHTML = prios.map((p, i) => `
+            <label>
+                <input type="checkbox" ${doneState[i] ? 'checked' : ''} onchange="toggleFocusDone(${latest.id}, ${i}, this.checked)">
+                <span>${i + 1}. ${escapeHtml(p)}</span>
+            </label>
+        `).join('');
+    }
+
+    function toggleFocusDone(entryId, idx, checked) {
+        let state = { entryId, done: {} };
+        try {
+            const prev = JSON.parse(localStorage.getItem(FOCUS_DONE_KEY) || "{}");
+            if (prev.entryId === entryId) state = prev;
+        } catch {}
+        state.done[idx] = checked;
+        localStorage.setItem(FOCUS_DONE_KEY, JSON.stringify(state));
+    }
+
     formEl.onsubmit = (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -326,6 +504,10 @@
         const values = VALUE_FIELDS
             .filter(([key]) => fd.get(key) === "on")
             .map(([, label]) => label);
+
+        const tomorrowPriorities = [fd.get('prio1'), fd.get('prio2')]
+            .map(s => (s || '').trim())
+            .filter(Boolean);
 
         const entry = {
             id: Date.now(),
@@ -344,7 +526,9 @@
             grat: [fd.get('grat1'), fd.get('grat2'), fd.get('grat3')].map(s => (s || '').trim()).filter(Boolean).join(' | '),
             kindness: (fd.get('kindness') || '').trim(),
             goals: (fd.get('goals') || '').trim(),
-            text: (fd.get('diaryEntry') || '').trim()
+            improve: (fd.get('improve') || '').trim(),
+            text: (fd.get('diaryEntry') || '').trim(),
+            tomorrowPriorities
         };
         
         const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
@@ -362,8 +546,9 @@
     function displayEntries() {
         const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
         document.getElementById("entryCount").textContent = entries.length;
+        computeStreaks(entries);
+        renderFocusCard(entries);
 
-        // Check backup reminder (every 7 entries since last backup)
         const lastBackupCount = Number(localStorage.getItem(BACKUP_COUNT_KEY) || 0);
         const banner = document.getElementById("backupBanner");
         banner.style.display = (entries.length >= 3 && (entries.length - lastBackupCount) >= 7) ? "block" : "none";
@@ -377,6 +562,7 @@
         container.innerHTML = entries.map((e, idx) => {
             const commList = Array.isArray(e.commitments) ? e.commitments : [];
             const valList = Array.isArray(e.values) ? e.values : [];
+            const prios = Array.isArray(e.tomorrowPriorities) ? e.tomorrowPriorities : [];
             const fit = e.fitness || {};
             const hasFit = fit.body || fit.mind || fit.heart || fit.soul;
 
@@ -390,6 +576,7 @@
                     ${commList.length ? `<span class="badge">Commitments: ${commList.length}/8</span>` : ''}
                     ${valList.length ? `<span class="badge">Values: ${valList.length}/5</span>` : ''}
                     ${hasFit ? `<span class="badge">Fitness ✓</span>` : ''}
+                    ${prios.length ? `<span class="badge">${prios.length} Priorities</span>` : ''}
                 </div>
                 ${e.grat ? `<div style="margin-top:4px;"><small style="color:var(--accent); font-weight:bold;">Grateful for:</small> ${escapeHtml(e.grat)}</div>` : ''}
                 ${e.text ? `<div style="margin-top:6px; white-space:pre-wrap;">${escapeHtml(e.text)}</div>` : ''}
@@ -403,6 +590,8 @@
                     ${fit.soul ? `<div style="margin-top:4px;"><strong>Soul:</strong> ${escapeHtml(fit.soul)}</div>` : ''}
                     ${e.kindness ? `<div style="margin-top:4px;"><strong>Act of Kindness:</strong> ${escapeHtml(e.kindness)}</div>` : ''}
                     ${e.goals ? `<div style="margin-top:4px;"><strong>Progress of Goals:</strong> ${escapeHtml(e.goals)}</div>` : ''}
+                    ${e.improve ? `<div style="margin-top:4px;"><strong>Improve Tomorrow:</strong> ${escapeHtml(e.improve)}</div>` : ''}
+                    ${prios.length ? `<div style="margin-top:4px;"><strong>Priorities Set:</strong> ${escapeHtml(prios.join(' | '))}</div>` : ''}
                 </div>
 
                 <div class="entry-actions">
@@ -429,7 +618,6 @@
 
     async function shareOrDownload(filename, content, mimeType) {
         const file = new File([content], filename, { type: mimeType });
-        // Use native iOS Share Sheet if supported (lets you pick "Save to Files" -> iCloud Drive directly)
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
                 await navigator.share({
@@ -441,7 +629,6 @@
                 if (err.name === "AbortError") return false;
             }
         }
-        // Fallback standard download
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -457,6 +644,7 @@
         if (entries.length === 0) return alert("Nothing to back up yet.");
         const payload = {
             app: "My Diary 2026",
+            motto: "MAKE LIFE MATTER",
             exportedAt: new Date().toISOString(),
             entries
         };
@@ -489,7 +677,6 @@
                         added++;
                     }
                 }
-                // Sort newest first
                 existing.sort((a, b) => (b.id || 0) - (a.id || 0));
                 localStorage.setItem(ENTRIES_KEY, JSON.stringify(existing));
                 localStorage.setItem(BACKUP_COUNT_KEY, String(existing.length));
@@ -507,17 +694,18 @@
         const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
         if (entries.length === 0) return alert("Nothing to export.");
         
-        let content = "MY DIARY EXPORT - " + new Date().toDateString() + "\n" + "=".repeat(40) + "\n\n";
+        let content = "MY DIARY EXPORT - MAKE LIFE MATTER - " + new Date().toDateString() + "\n" + "=".repeat(50) + "\n\n";
         entries.forEach(e => { 
             const comm = (e.commitments || []).join(", ") || "None";
             const vals = (e.values || []).join(", ") || "None";
+            const prios = (e.tomorrowPriorities || []).join(" | ");
             const fit = e.fitness || {};
             content += `DATE: ${e.date}\n`;
             content += `MOOD: ${e.mood}\n`;
-            content += `COMMITMENTS (${(e.commitments || []).length}/8): ${comm}\n`;
-            content += `VALUES (${(e.values || []).length}/5): ${vals}\n`;
+            content += `MY COMMITMENTS (${(e.commitments || []).length}/8): ${comm}\n`;
+            content += `MY VALUES (${(e.values || []).length}/5): ${vals}\n`;
             if (fit.body || fit.mind || fit.heart || fit.soul) {
-                content += `FITNESS:\n`;
+                content += `MY FITNESS:\n`;
                 if (fit.body) content += `  - Body: ${fit.body}\n`;
                 if (fit.mind) content += `  - Mind: ${fit.mind}\n`;
                 if (fit.heart) content += `  - Heart: ${fit.heart}\n`;
@@ -526,8 +714,10 @@
             if (e.grat) content += `GRATITUDE: ${e.grat}\n`;
             if (e.kindness) content += `ACT OF KINDNESS: ${e.kindness}\n`;
             if (e.goals) content += `PROGRESS OF GOALS: ${e.goals}\n`;
-            if (e.text) content += `REFLECTION:\n${e.text}\n`;
-            content += "-".repeat(40) + "\n\n"; 
+            if (e.improve) content += `IMPROVE TOMORROW: ${e.improve}\n`;
+            if (e.text) content += `MY REFLECTION:\n${e.text}\n`;
+            if (prios) content += `2 PRIORITIES FOR NEXT DAY: ${prios}\n`;
+            content += "-".repeat(50) + "\n\n"; 
         });
         
         const filename = `diary_readable_${new Date().toISOString().split('T')[0]}.txt`;
