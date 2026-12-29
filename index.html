@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>My Diary 2026</title>
     <style>
         :root {
@@ -10,43 +11,61 @@
             --bg: #f8f8fa; --bg-section: #ffffff; --bg-entry: #eaf3ff;
             --text: #222222; --muted: #555555; --accent: #2a7ae2;
             --shadow: #00000011; --border-soft: #d0d7e2;
+            --warn-bg: #fef3c7; --warn-text: #92400e; --warn-border: #f59e0b;
         }
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg: #0f172a; --bg-section: #111827; --bg-entry: #1e293b;
                 --text: #e5e7eb; --muted: #9ca3af; --accent: #60a5fa;
                 --shadow: #00000066; --border-soft: #374151;
+                --warn-bg: #451a03; --warn-text: #fcd34d; --warn-border: #b45309;
             }
         }
-        body { font-family: Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+        body { font-family: Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 0 calc(50px + env(safe-area-inset-bottom)); }
         
         /* LOCK SCREEN */
         #lockScreen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1d4ed8 0, #020617 55%); color: #e5e7eb; display: flex; align-items: center; justify-content: center; z-index: 1000; }
         #lockInner { width: 90%; max-width: 360px; background: rgba(15, 23, 42, 0.9); border-radius: 18px; padding: 1.5rem; border: 1px solid rgba(148, 163, 184, 0.5); }
-        #pinInput { width: 100%; font-size: 1.4rem; padding: 0.6rem; text-align: center; border-radius: 10px; border: 1px solid #4b5563; background: #020617; color: #e5e7eb; margin-bottom: 10px; box-sizing: border-box; }
+        #pinInput { width: 100%; font-size: 1.4rem; padding: 0.6rem; text-align: center; border-radius: 10px; border: 1px solid #4b5563; background: #020617; color: #e5e7eb; margin-bottom: 10px; box-sizing: border-box; letter-spacing: 0.3em; }
         #app { display: none; }
         
         /* CONTAINER & SECTIONS */
         .container { max-width: 500px; margin: 0 auto; padding: 1em; }
         .section { background: var(--bg-section); border-radius: 10px; padding: 1.2em; margin-bottom: 1.2em; box-shadow: 0 2px 10px var(--shadow); border: 1px solid var(--border-soft); }
         
-        /* DATE BOX BOX-TYPE LAYOUT */
+        /* BACKUP REMINDER BANNER */
+        .backup-banner { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); border-radius: 10px; padding: 0.9em 1em; margin-bottom: 1.2em; font-size: 0.9rem; display: none; }
+        .backup-banner strong { display: block; margin-bottom: 4px; }
+        .backup-banner button { background: var(--warn-border); color: #fff; padding: 0.5em 0.8em; font-size: 0.85rem; margin-top: 8px; border-radius: 6px; width: auto; }
+
+        /* DATE BOX */
         #todayDate { text-align: center; font-weight: bold; font-family: Georgia, serif; color: var(--accent); }
         
         h2 { color: var(--accent); margin-top: 0; font-family: Georgia, serif; font-size: 1.3rem; border-bottom: 1px solid var(--border-soft); padding-bottom: 5px; }
         h3 { font-size: 0.9rem; color: var(--muted); text-transform: uppercase; margin-top: 15px; margin-bottom: 5px; }
-        label { display: block; margin: 8px 0; font-size: 0.95rem; }
+        label { display: block; margin: 8px 0; font-size: 0.95rem; cursor: pointer; }
         .sub-label { font-size: 0.85rem; font-style: italic; color: var(--muted); font-weight: normal; }
         
         textarea, input[type="text"] { width: 100%; padding: 0.6em; border-radius: 6px; border: 1px solid var(--border-soft); background: var(--bg); color: var(--text); box-sizing: border-box; margin-bottom: 10px; font-family: inherit; }
         
-        button { background: var(--accent); color: #fff; border: none; padding: 1em; border-radius: 8px; font-size: 1.1em; cursor: pointer; width: 100%; margin-top: 10px; font-weight: bold; }
-        .btn-export { background: transparent; border: 2px solid var(--accent); color: var(--accent); margin-top: 2em; }
+        button { background: var(--accent); color: #fff; border: none; padding: 0.95em; border-radius: 8px; font-size: 1.05em; cursor: pointer; width: 100%; margin-top: 10px; font-weight: bold; }
+        .btn-secondary { background: transparent; border: 2px solid var(--accent); color: var(--accent); margin-top: 10px; font-size: 0.95em; padding: 0.8em; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .btn-row button { margin-top: 0; }
         
-        .entry { background: var(--bg-entry); border-radius: 6px; padding: 0.7em; margin-bottom: 1em; border: 1px solid var(--border-soft); font-size: 0.9rem; }
+        /* HISTORY CARDS */
+        .entry { background: var(--bg-entry); border-radius: 8px; padding: 0.85em; margin-bottom: 1em; border: 1px solid var(--border-soft); font-size: 0.9rem; }
+        .entry-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .entry-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+        .badge { background: var(--bg-section); border: 1px solid var(--border-soft); border-radius: 12px; padding: 2px 8px; font-size: 0.78rem; font-weight: bold; color: var(--accent); }
+        .entry-details { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-soft); line-height: 1.45; }
+        .entry.expanded .entry-details { display: block; }
+        .entry-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+        .link-btn { background: none; border: none; color: var(--accent); padding: 0; margin: 0; width: auto; font-size: 0.82rem; text-decoration: underline; font-weight: bold; }
+        .del-btn { color: #ef4444; font-weight: normal; }
         
         .mood-options { display: flex; justify-content: space-around; font-size: 1.8rem; margin: 10px 0; }
-        .mood-option { cursor: pointer; opacity: 0.3; transition: 0.2s; }
+        .mood-option { cursor: pointer; opacity: 0.3; transition: 0.2s; user-select: none; }
         .mood-option.selected { opacity: 1; transform: scale(1.2); }
     </style>
 </head>
@@ -54,17 +73,25 @@
 
 <div id="lockScreen">
     <div id="lockInner">
-        <h1 style="text-align:center; color:white;">My Diary</h1>
+        <h1 style="text-align:center; color:white; margin-top:0;">My Diary</h1>
         <div id="lockModeLabel" style="text-align:center; margin-bottom:10px; color:white;">Enter PIN</div>
-        <input id="pinInput" type="password" maxlength="4" inputmode="numeric">
-        <button id="btnConfirmPin">Unlock</button>
-        <button id="btnResetPin" style="background:none; border:1px solid #444; margin-top:5px; font-size:0.8rem; color:#aaa;">Reset PIN</button>
+        <form id="pinForm">
+            <input id="pinInput" type="password" maxlength="4" inputmode="numeric" autocomplete="off">
+            <button type="submit" id="btnConfirmPin">Unlock</button>
+        </form>
+        <button type="button" id="btnResetPin" style="background:none; border:1px solid #444; margin-top:8px; font-size:0.8rem; color:#aaa;">Reset PIN</button>
     </div>
 </div>
 
 <div id="app">
     <div class="container">
-        <!-- BOX TYPE LAYOUT FOR DATE -->
+        <div id="backupBanner" class="backup-banner">
+            <strong>Backup Reminder</strong>
+            You have added several entries since your last backup. Save a copy to your iPhone Files / iCloud Drive to keep them safe permanently.
+            <br>
+            <button type="button" onclick="exportJsonBackup()">Backup to iCloud / Files Now</button>
+        </div>
+
         <div class="section">
             <div id="todayDate"></div>
         </div>
@@ -76,26 +103,26 @@
             <div class="section">
                 <h2>Commitments</h2>
                 <h3>Communication</h3>
-                <label><input type="checkbox" name="comm_listen"> To understand -> Did I Listen</label>
-                <label><input type="checkbox" name="comm_assert"> To be understood -> Did I Assert</label>
-                <label><input type="checkbox" name="comm_road"> Neither roadblocks nor 5C’s</label>
+                <label><input type="checkbox" name="comm_listen" data-label="Listen to understand"> To understand -> Did I Listen</label>
+                <label><input type="checkbox" name="comm_assert" data-label="Assert to be understood"> To be understood -> Did I Assert</label>
+                <label><input type="checkbox" name="comm_road" data-label="No roadblocks or 5C’s"> Neither roadblocks nor 5C’s</label>
                 <h3>Action & Collaboration</h3>
-                <label><input type="checkbox" name="act_space"> Did I use the space</label>
-                <label><input type="checkbox" name="act_assume"> Did I not assume</label>
-                <label><input type="checkbox" name="collab"> In Relations & Agreements</label>
+                <label><input type="checkbox" name="act_space" data-label="Used the space"> Did I use the space</label>
+                <label><input type="checkbox" name="act_assume" data-label="Did not assume"> Did I not assume</label>
+                <label><input type="checkbox" name="collab" data-label="Relations & Agreements"> In Relations & Agreements</label>
                 <h3>Leadership</h3>
-                <label><input type="checkbox" name="lead_ex"> By example</label>
-                <label><input type="checkbox" name="lead_help"> By helping</label>
+                <label><input type="checkbox" name="lead_ex" data-label="Lead by example"> By example</label>
+                <label><input type="checkbox" name="lead_help" data-label="Lead by helping"> By helping</label>
             </div>
 
             <!-- VALUES -->
             <div class="section">
                 <h2>Values</h2>
-                <label><input type="checkbox" name="v1"> Fearlessness & Respect</label>
-                <label><input type="checkbox" name="v2"> Gratitude & Sincerity</label>
-                <label><input type="checkbox" name="v3"> Humility & Trustworthiness</label>
-                <label><input type="checkbox" name="v4"> Love & Hope</label>
-                <label><input type="checkbox" name="v5"> Perform & Produce</label>
+                <label><input type="checkbox" name="v1" data-label="Fearlessness & Respect"> Fearlessness & Respect</label>
+                <label><input type="checkbox" name="v2" data-label="Gratitude & Sincerity"> Gratitude & Sincerity</label>
+                <label><input type="checkbox" name="v3" data-label="Humility & Trustworthiness"> Humility & Trustworthiness</label>
+                <label><input type="checkbox" name="v4" data-label="Love & Hope"> Love & Hope</label>
+                <label><input type="checkbox" name="v5" data-label="Perform & Produce"> Perform & Produce</label>
             </div>
 
             <!-- FITNESS -->
@@ -118,11 +145,11 @@
             <div class="section">
                 <h2>Mood</h2>
                 <div class="mood-options">
-                    <span class="mood-option" onclick="setMood('😄', this)">😄</span>
-                    <span class="mood-option" onclick="setMood('🙂', this)">🙂</span>
-                    <span class="mood-option" onclick="setMood('😐', this)">😐</span>
-                    <span class="mood-option" onclick="setMood('🙁', this)">🙁</span>
-                    <span class="mood-option" onclick="setMood('😢', this)">😢</span>
+                    <span class="mood-option" data-mood="😄" onclick="setMood('😄', this)">😄</span>
+                    <span class="mood-option" data-mood="🙂" onclick="setMood('🙂', this)">🙂</span>
+                    <span class="mood-option" data-mood="😐" onclick="setMood('😐', this)">😐</span>
+                    <span class="mood-option" data-mood="🙁" onclick="setMood('🙁', this)">🙁</span>
+                    <span class="mood-option" data-mood="😢" onclick="setMood('😢', this)">😢</span>
                 </div>
                 <input type="hidden" name="mood" id="moodInput">
             </div>
@@ -145,10 +172,22 @@
             <button type="submit">Save Entry</button>
         </form>
 
-        <div class="history">
-            <h2>History</h2>
+        <div class="history" style="margin-top: 2em;">
+            <h2>History (<span id="entryCount">0</span>)</h2>
             <div id="entries"></div>
-            <button type="button" class="btn-export" onclick="exportToTextFile()">Save Diary to .txt File</button>
+
+            <div class="section" style="margin-top: 1.5em;">
+                <h2>Permanent Backup & Restore</h2>
+                <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0;">
+                    Save a backup file to your <strong>iCloud Drive / Files</strong> so your entries are permanently safe even if you switch phones.
+                </p>
+                <button type="button" onclick="exportJsonBackup()">Backup to iCloud / Files (.json)</button>
+                <div class="btn-row">
+                    <button type="button" class="btn-secondary" onclick="exportToTextFile()">Readable (.txt)</button>
+                    <button type="button" class="btn-secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button>
+                </div>
+                <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJsonBackup(event)">
+            </div>
         </div>
     </div>
 </div>
@@ -156,24 +195,66 @@
 <script>
     const PIN_KEY = "diaryPin_v3";
     const ENTRIES_KEY = "diaryEntries_v3";
+    const DRAFT_KEY = "diaryDraft_v1";
+    const BACKUP_COUNT_KEY = "diaryLastBackupCount_v1";
+
+    const COMMITMENT_FIELDS = [
+        ["comm_listen", "Listen to understand"],
+        ["comm_assert", "Assert to be understood"],
+        ["comm_road", "Neither roadblocks nor 5C’s"],
+        ["act_space", "Used the space"],
+        ["act_assume", "Did not assume"],
+        ["collab", "Relations & Agreements"],
+        ["lead_ex", "Lead by example"],
+        ["lead_help", "Lead by helping"]
+    ];
+
+    const VALUE_FIELDS = [
+        ["v1", "Fearlessness & Respect"],
+        ["v2", "Gratitude & Sincerity"],
+        ["v3", "Humility & Trustworthiness"],
+        ["v4", "Love & Hope"],
+        ["v5", "Perform & Produce"]
+    ];
+
+    // Ask browser/iOS to treat storage as persistent
+    if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+    }
 
     function initLock() {
         const stored = localStorage.getItem(PIN_KEY);
-        document.getElementById("btnConfirmPin").onclick = () => {
-            const entered = document.getElementById("pinInput").value;
+        const label = document.getElementById("lockModeLabel");
+        const btn = document.getElementById("btnConfirmPin");
+
+        if (!stored) {
+            label.textContent = "Create a 4-digit PIN";
+            btn.textContent = "Set PIN & Start";
+        } else {
+            label.textContent = "Enter PIN";
+            btn.textContent = "Unlock";
+        }
+
+        document.getElementById("pinForm").onsubmit = (e) => {
+            e.preventDefault();
+            const entered = document.getElementById("pinInput").value.trim();
             if (!stored) { 
-                if(entered.length === 4) {
+                if (/^\d{4}$/.test(entered)) {
                     localStorage.setItem(PIN_KEY, entered); 
                     unlock(); 
                 } else {
-                    alert("Please enter a 4-digit PIN to setup.");
+                    alert("Please enter a 4-digit PIN.");
                 }
+            } else if (entered === stored) { 
+                unlock(); 
+            } else { 
+                alert("Wrong PIN");
+                document.getElementById("pinInput").value = "";
             }
-            else if (entered === stored) { unlock(); }
-            else { alert("Wrong PIN"); }
         };
+
         document.getElementById("btnResetPin").onclick = () => { 
-            if(confirm("Reset PIN? This will not delete your entries, but you must set a new PIN.")) { 
+            if (confirm("Reset PIN? This will not delete your entries, but you must set a new PIN.")) { 
                 localStorage.removeItem(PIN_KEY); 
                 location.reload(); 
             } 
@@ -183,32 +264,96 @@
     function unlock() { 
         document.getElementById("lockScreen").style.display = "none"; 
         document.getElementById("app").style.display = "block"; 
+        restoreDraft();
         displayEntries(); 
     }
 
     function setMood(val, el) { 
         document.getElementById("moodInput").value = val;
         document.querySelectorAll('.mood-option').forEach(o => o.classList.remove('selected'));
-        el.classList.add('selected');
+        if (el) el.classList.add('selected');
+        saveDraft();
     }
 
-    document.getElementById("diaryForm").onsubmit = (e) => {
+    // Auto-save draft as you type or check boxes
+    const formEl = document.getElementById("diaryForm");
+    function saveDraft() {
+        const data = {};
+        for (const el of formEl.elements) {
+            if (!el.name) continue;
+            if (el.type === "checkbox") data[el.name] = el.checked;
+            else data[el.name] = el.value;
+        }
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch {}
+    }
+
+    function restoreDraft() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            for (const el of formEl.elements) {
+                if (!el.name || !(el.name in data)) continue;
+                if (el.type === "checkbox") el.checked = Boolean(data[el.name]);
+                else el.value = data[el.name];
+            }
+            if (data.mood) {
+                const target = document.querySelector(`.mood-option[data-mood="${data.mood}"]`);
+                if (target) target.classList.add('selected');
+            }
+        } catch {}
+    }
+
+    formEl.addEventListener("input", saveDraft);
+    formEl.addEventListener("change", saveDraft);
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    formEl.onsubmit = (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        
-        // Build the entry object
+
+        const commitments = COMMITMENT_FIELDS
+            .filter(([key]) => fd.get(key) === "on")
+            .map(([, label]) => label);
+
+        const values = VALUE_FIELDS
+            .filter(([key]) => fd.get(key) === "on")
+            .map(([, label]) => label);
+
         const entry = {
+            id: Date.now(),
             date: new Date().toLocaleString(),
+            isoDate: new Date().toISOString(),
+            commitments,
+            values,
+            fitness: {
+                body: (fd.get('fit_body') || '').trim(),
+                mind: (fd.get('fit_mind') || '').trim(),
+                heart: (fd.get('fit_heart') || '').trim(),
+                soul: (fd.get('fit_soul') || '').trim()
+            },
             mood: fd.get('mood') || "N/A",
-            grat: [fd.get('grat1'), fd.get('grat2'), fd.get('grat3')].filter(Boolean).join(' | '),
-            text: fd.get('diaryEntry')
+            gratList: [fd.get('grat1'), fd.get('grat2'), fd.get('grat3')].map(s => (s || '').trim()).filter(Boolean),
+            grat: [fd.get('grat1'), fd.get('grat2'), fd.get('grat3')].map(s => (s || '').trim()).filter(Boolean).join(' | '),
+            kindness: (fd.get('kindness') || '').trim(),
+            goals: (fd.get('goals') || '').trim(),
+            text: (fd.get('diaryEntry') || '').trim()
         };
         
         const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
         entries.unshift(entry);
         localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+        localStorage.removeItem(DRAFT_KEY);
         
         e.target.reset();
+        document.getElementById("moodInput").value = "";
         document.querySelectorAll('.mood-option').forEach(o => o.classList.remove('selected'));
         displayEntries();
         alert("Saved successfully!");
@@ -216,35 +361,180 @@
 
     function displayEntries() {
         const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
+        document.getElementById("entryCount").textContent = entries.length;
+
+        // Check backup reminder (every 7 entries since last backup)
+        const lastBackupCount = Number(localStorage.getItem(BACKUP_COUNT_KEY) || 0);
+        const banner = document.getElementById("backupBanner");
+        banner.style.display = (entries.length >= 3 && (entries.length - lastBackupCount) >= 7) ? "block" : "none";
+
         const container = document.getElementById("entries");
-        container.innerHTML = entries.map(e => `
-            <div class="entry">
-                <strong>${e.date} ${e.mood !== 'N/A' ? e.mood : ''}</strong><br>
-                ${e.grat ? `<small style="color:var(--accent)">Grateful for: ${e.grat}</small><br>` : ''}
-                <div style="margin-top:5px;">${e.text || ''}</div>
+        if (entries.length === 0) {
+            container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No entries yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = entries.map((e, idx) => {
+            const commList = Array.isArray(e.commitments) ? e.commitments : [];
+            const valList = Array.isArray(e.values) ? e.values : [];
+            const fit = e.fitness || {};
+            const hasFit = fit.body || fit.mind || fit.heart || fit.soul;
+
+            return `
+            <div class="entry" id="entry-${idx}">
+                <div class="entry-head">
+                    <strong>${escapeHtml(e.date)}</strong>
+                    <span style="font-size:1.3rem;">${e.mood && e.mood !== 'N/A' ? escapeHtml(e.mood) : ''}</span>
+                </div>
+                <div class="entry-badges">
+                    ${commList.length ? `<span class="badge">Commitments: ${commList.length}/8</span>` : ''}
+                    ${valList.length ? `<span class="badge">Values: ${valList.length}/5</span>` : ''}
+                    ${hasFit ? `<span class="badge">Fitness ✓</span>` : ''}
+                </div>
+                ${e.grat ? `<div style="margin-top:4px;"><small style="color:var(--accent); font-weight:bold;">Grateful for:</small> ${escapeHtml(e.grat)}</div>` : ''}
+                ${e.text ? `<div style="margin-top:6px; white-space:pre-wrap;">${escapeHtml(e.text)}</div>` : ''}
+                
+                <div class="entry-details">
+                    ${commList.length ? `<div><strong>Commitments:</strong> ${escapeHtml(commList.join(', '))}</div>` : ''}
+                    ${valList.length ? `<div style="margin-top:4px;"><strong>Values:</strong> ${escapeHtml(valList.join(', '))}</div>` : ''}
+                    ${fit.body ? `<div style="margin-top:4px;"><strong>Body:</strong> ${escapeHtml(fit.body)}</div>` : ''}
+                    ${fit.mind ? `<div style="margin-top:4px;"><strong>Mind:</strong> ${escapeHtml(fit.mind)}</div>` : ''}
+                    ${fit.heart ? `<div style="margin-top:4px;"><strong>Heart:</strong> ${escapeHtml(fit.heart)}</div>` : ''}
+                    ${fit.soul ? `<div style="margin-top:4px;"><strong>Soul:</strong> ${escapeHtml(fit.soul)}</div>` : ''}
+                    ${e.kindness ? `<div style="margin-top:4px;"><strong>Act of Kindness:</strong> ${escapeHtml(e.kindness)}</div>` : ''}
+                    ${e.goals ? `<div style="margin-top:4px;"><strong>Progress of Goals:</strong> ${escapeHtml(e.goals)}</div>` : ''}
+                </div>
+
+                <div class="entry-actions">
+                    <button type="button" class="link-btn" onclick="toggleEntry(${idx})">Show / Hide Full Details</button>
+                    <button type="button" class="link-btn del-btn" onclick="deleteEntry(${idx})">Delete</button>
+                </div>
             </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
-    function exportToTextFile() {
+    function toggleEntry(idx) {
+        const el = document.getElementById(`entry-${idx}`);
+        if (el) el.classList.toggle('expanded');
+    }
+
+    function deleteEntry(idx) {
+        if (!confirm("Delete this entry permanently?")) return;
         const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
-        if (entries.length === 0) return alert("Nothing to export");
-        
-        let content = "MY DIARY EXPORT - " + new Date().toDateString() + "\n" + "=".repeat(30) + "\n\n";
-        entries.forEach(e => { 
-            content += `DATE: ${e.date}\nMOOD: ${e.mood}\nGRATITUDE: ${e.grat}\nENTRY: ${e.text}\n` + "-".repeat(20) + "\n\n"; 
-        });
-        
-        const blob = new Blob([content], { type: 'text/plain' });
+        entries.splice(idx, 1);
+        localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+        displayEntries();
+    }
+
+    async function shareOrDownload(filename, content, mimeType) {
+        const file = new File([content], filename, { type: mimeType });
+        // Use native iOS Share Sheet if supported (lets you pick "Save to Files" -> iCloud Drive directly)
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({
+                    files: [file],
+                    title: filename
+                });
+                return true;
+            } catch (err) {
+                if (err.name === "AbortError") return false;
+            }
+        }
+        // Fallback standard download
+        const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `diary_backup_${new Date().toISOString().split('T')[0]}.txt`;
+        link.download = filename;
         link.click();
         URL.revokeObjectURL(url);
+        return true;
     }
 
-    // Run on startup
+    async function exportJsonBackup() {
+        const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
+        if (entries.length === 0) return alert("Nothing to back up yet.");
+        const payload = {
+            app: "My Diary 2026",
+            exportedAt: new Date().toISOString(),
+            entries
+        };
+        const filename = `diary_backup_${new Date().toISOString().split('T')[0]}.json`;
+        const ok = await shareOrDownload(filename, JSON.stringify(payload, null, 2), "application/json");
+        if (ok) {
+            localStorage.setItem(BACKUP_COUNT_KEY, String(entries.length));
+            document.getElementById("backupBanner").style.display = "none";
+        }
+    }
+
+    function importJsonBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+                if (!Array.isArray(incoming)) throw new Error("Invalid format");
+
+                const existing = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
+                const existingKeys = new Set(existing.map(x => x.id || x.date));
+                let added = 0;
+                for (const item of incoming) {
+                    const key = item.id || item.date;
+                    if (!existingKeys.has(key)) {
+                        existing.push(item);
+                        existingKeys.add(key);
+                        added++;
+                    }
+                }
+                // Sort newest first
+                existing.sort((a, b) => (b.id || 0) - (a.id || 0));
+                localStorage.setItem(ENTRIES_KEY, JSON.stringify(existing));
+                localStorage.setItem(BACKUP_COUNT_KEY, String(existing.length));
+                displayEntries();
+                alert(`Restore complete! Added ${added} entries (Total: ${existing.length}).`);
+            } catch {
+                alert("Could not read backup file. Make sure you select a valid diary .json backup.");
+            }
+            event.target.value = "";
+        };
+        reader.readAsText(file);
+    }
+
+    async function exportToTextFile() {
+        const entries = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
+        if (entries.length === 0) return alert("Nothing to export.");
+        
+        let content = "MY DIARY EXPORT - " + new Date().toDateString() + "\n" + "=".repeat(40) + "\n\n";
+        entries.forEach(e => { 
+            const comm = (e.commitments || []).join(", ") || "None";
+            const vals = (e.values || []).join(", ") || "None";
+            const fit = e.fitness || {};
+            content += `DATE: ${e.date}\n`;
+            content += `MOOD: ${e.mood}\n`;
+            content += `COMMITMENTS (${(e.commitments || []).length}/8): ${comm}\n`;
+            content += `VALUES (${(e.values || []).length}/5): ${vals}\n`;
+            if (fit.body || fit.mind || fit.heart || fit.soul) {
+                content += `FITNESS:\n`;
+                if (fit.body) content += `  - Body: ${fit.body}\n`;
+                if (fit.mind) content += `  - Mind: ${fit.mind}\n`;
+                if (fit.heart) content += `  - Heart: ${fit.heart}\n`;
+                if (fit.soul) content += `  - Soul: ${fit.soul}\n`;
+            }
+            if (e.grat) content += `GRATITUDE: ${e.grat}\n`;
+            if (e.kindness) content += `ACT OF KINDNESS: ${e.kindness}\n`;
+            if (e.goals) content += `PROGRESS OF GOALS: ${e.goals}\n`;
+            if (e.text) content += `REFLECTION:\n${e.text}\n`;
+            content += "-".repeat(40) + "\n\n"; 
+        });
+        
+        const filename = `diary_readable_${new Date().toISOString().split('T')[0]}.txt`;
+        await shareOrDownload(filename, content, "text/plain");
+    }
+
+    // Startup
     initLock();
     document.getElementById("todayDate").textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const quotes = ["Seek, find, impact!", "Tough on results, gentle with people.", "Can do attitude!", "I promote equality, tolerance, and sound judgment."];
@@ -252,4 +542,3 @@
 </script>
 </body>
 </html>
-
