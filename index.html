@@ -878,6 +878,7 @@ formEl.onsubmit = (e) => {
         mood: fd.get('mood') || "N/A",
         gratList: [fd.get('grat1'), fd.get('grat2'), fd.get('grat3')].map(s => (s || '').trim()).filter(Boolean),
         grat: [fd.get('grat1'), fd.get('grat2'), fd.get('grat3')].map(s => (s || '').trim()).filter(Boolean).join(' | '),
+        importantUrgent: (fd.get('importantUrgent') || '').trim(),
         kindness: (fd.get('kindness') || '').trim(),
         goals: (fd.get('goals') || '').trim(),
         improve: (fd.get('improve') || '').trim(),
@@ -948,6 +949,7 @@ function displayEntries() {
                 ${fit.mind ? `<div style="margin-top:4px;"><strong>Mind:</strong> ${escapeHtml(fit.mind)}</div>` : ''}
                 ${fit.heart ? `<div style="margin-top:4px;"><strong>Heart:</strong> ${escapeHtml(fit.heart)}</div>` : ''}
                 ${fit.soul ? `<div style="margin-top:4px;"><strong>Soul:</strong> ${escapeHtml(fit.soul)}</div>` : ''}
+                ${e.importantUrgent ? `<div style="margin-top:4px;"><strong>Important vs Urgent:</strong> ${escapeHtml(e.importantUrgent)}</div>` : ''}
                 ${e.kindness ? `<div style="margin-top:4px;"><strong>Act of Kindness:</strong> ${escapeHtml(e.kindness)}</div>` : ''}
                 ${e.goals ? `<div style="margin-top:4px;"><strong>Progress of Goals:</strong> ${escapeHtml(e.goals)}</div>` : ''}
                 ${e.improve ? `<div style="margin-top:4px;"><strong>Improve Tomorrow:</strong> ${escapeHtml(e.improve)}</div>` : ''}
@@ -1090,6 +1092,7 @@ async function exportToTextFile() {
         }
 
         if (e.grat) content += `GRATITUDE: ${e.grat}\n`;
+        if (e.importantUrgent) content += `IMPORTANT VS URGENT: ${e.importantUrgent}\n`;
         if (e.kindness) content += `ACT OF KINDNESS: ${e.kindness}\n`;
         if (e.goals) content += `PROGRESS OF GOALS: ${e.goals}\n`;
         if (e.improve) content += `IMPROVE TOMORROW: ${e.improve}\n`;
