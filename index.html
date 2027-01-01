@@ -236,6 +236,22 @@ label {
     cursor: pointer;
 }
 
+/* Align wrapped commitment text after the checkbox */
+#diaryForm label:has(input[type="checkbox"]) {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 5px;
+    align-items: start;
+}
+
+#diaryForm label:has(input[type="checkbox"]) input[type="checkbox"] {
+    grid-column: 1;
+}
+
+#diaryForm label:has(input[type="checkbox"]) .checkbox-text {
+    grid-column: 2;
+}
+
 .sub-label {
     font-size: 0.85rem;
     font-style: italic;
@@ -460,53 +476,57 @@ button {
 
     <label>
         <input type="checkbox" name="comm_listen">
-        First to understand → Did I listen today?
+        <span class="checkbox-text">First to understand → Did I listen today?</span>
     </label>
 
     <label>
         <input type="checkbox" name="comm_assert">
-        Then to be understood → Did I assert today?
+        <span class="checkbox-text">Then to be understood → Did I assert today?</span>
     </label>
 
     <label>
         <input type="checkbox" name="comm_road">
-        No roadblocks
-        <span class="sub-label">(No judging, solutions or lack of empathy)</span>
+        <span class="checkbox-text">
+            No roadblocks
+            <span class="sub-label">(No judging, solutions or lack of empathy)</span>
+        </span>
     </label>
 
     <label>
         <input type="checkbox" name="comm_5cs">
-        No 5C's today
-        <span class="sub-label">(Criticize, Complain, Compare, Contend, Compete)</span>
+        <span class="checkbox-text">
+            No 5C's today
+            <span class="sub-label">(Criticize, Complain, Compare, Contend, Compete)</span>
+        </span>
     </label>
 
     <h3 class="pillar">Collaboration</h3>
 
     <label>
         <input type="checkbox" name="act_space">
-        Did I use the space between stimulus and response today?
+        <span class="checkbox-text">Did I use the space between stimulus and response today?</span>
     </label>
 
     <label>
         <input type="checkbox" name="act_assume">
-        Did I not assume today?
+        <span class="checkbox-text">Did I not assume today?</span>
     </label>
 
     <label>
         <input type="checkbox" name="collab">
-        Did I collaborate in Relations and Agreements today?
+        <span class="checkbox-text">Did I collaborate in Relations and Agreements today?</span>
     </label>
 
     <h3 class="pillar">Cooperation</h3>
 
     <label>
         <input type="checkbox" name="lead_ex">
-        Did I lead by example today?
+        <span class="checkbox-text">Did I lead by example today?</span>
     </label>
 
     <label>
         <input type="checkbox" name="lead_help">
-        Did I empower through helping and serving today?
+        <span class="checkbox-text">Did I empower through helping and serving today?</span>
     </label>
 </div>
 
@@ -525,36 +545,15 @@ button {
     <p class="section-prompt">Did I work on my fitness today?</p>
 
     <label>Body <span class="sub-label">- Food, Exercise & Recovery</span></label>
-    <div class="chips">
-        <button type="button" class="chip" onclick="addChip('fit_body','Strength')">+ Strength</button>
-        <button type="button" class="chip" onclick="addChip('fit_body','Walk')">+ Walk</button>
-        <button type="button" class="chip" onclick="addChip('fit_body','Good nutrition')">+ Nutrition</button>
-        <button type="button" class="chip" onclick="addChip('fit_body','Rest & Recovery')">+ Recovery</button>
-    </div>
     <input type="text" name="fit_body">
 
     <label>Mind <span class="sub-label">- Read & Coach</span></label>
-    <div class="chips">
-        <button type="button" class="chip" onclick="addChip('fit_mind','Read')">+ Read</button>
-        <button type="button" class="chip" onclick="addChip('fit_mind','Coach')">+ Coach</button>
-        <button type="button" class="chip" onclick="addChip('fit_mind','Deep focus')">+ Focus</button>
-    </div>
     <input type="text" name="fit_mind">
 
     <label>Heart <span class="sub-label">- Relationship & Service</span></label>
-    <div class="chips">
-        <button type="button" class="chip" onclick="addChip('fit_heart','Quality time')">+ Quality time</button>
-        <button type="button" class="chip" onclick="addChip('fit_heart','Service')">+ Service</button>
-        <button type="button" class="chip" onclick="addChip('fit_heart','Encouraged someone')">+ Encouraged</button>
-    </div>
     <input type="text" name="fit_heart">
 
     <label>Soul <span class="sub-label">- Journaling & Reflection</span></label>
-    <div class="chips">
-        <button type="button" class="chip" onclick="addChip('fit_soul','Journaling')">+ Journaling</button>
-        <button type="button" class="chip" onclick="addChip('fit_soul','Quiet reflection')">+ Reflection</button>
-        <button type="button" class="chip" onclick="addChip('fit_soul','Gratitude')">+ Gratitude</button>
-    </div>
     <input type="text" name="fit_soul">
 </div>
 
